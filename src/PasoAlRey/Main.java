@@ -6,23 +6,24 @@ public class Main {
 
     public static void main(String[] args) {
         Tablero tablero;
-        File fichero = new File("PASOALREY1.txt");
+        File fichero = new File("PASOALREY2.txt");
 
         tablero = new Tablero(fichero);
 
         tablero.mostrarTablero();
 
-        System.out.println( "Escalada máxima pendiente: " );
-        EscaladaMaxPendiente emp = new EscaladaMaxPendiente(tablero);
+        System.out.println( "\n\n---- ESCALADA MAX PENDIENTE ----" );
 
-        for (int i = 0; i < 5; i++) {
-            emp.movimientoRey();
-        }
+        EscaladaMaxPendiente escMP = new EscaladaMaxPendiente();
+        escMP.resolver(tablero);
 
-//		while (tablero.getPosX("R") != tablero.getPosX("O") || tablero.getPosY("R") != tablero.getPosY("O")) {
-//
-//		}
+        System.out.println("");
 
+        System.out.println("\n\n---- ESCALADA SIMPLE ---- ");
+
+        Escalada esc = new Escalada();
+
+        esc.resolver(tablero);
 
     }
 

@@ -5,7 +5,8 @@ import java.util.*;
 
 public class Tablero {
     // ATRIBUTOS
-    private String[][] matriz = new String[5][5];
+    private int tam = 5;
+    private String[][] matriz = new String[tam][tam];
     private Pieza rey;
     private Pieza hueco;
     private Pieza objetivo;
@@ -42,6 +43,20 @@ public class Tablero {
         inicializar();
     }
 
+    // usado para crear tableros hijos
+    public Tablero (Tablero t) {
+        tam = t.matriz.length;
+        this.matriz = new String[tam][tam];
+
+        for (int i = 0; i < tam; i++) {
+            for (int j = 0; j < tam; j++) {
+                this.matriz[i][j] = t.matriz[i][j];
+            }
+        }
+
+        inicializar();
+    }
+
     // muestra el tablero en pantalla
     public void mostrarTablero() {
         for (int i = 0; i < matriz.length; i++) {
@@ -53,29 +68,29 @@ public class Tablero {
     }
 
     // inicializa el tablero y crea los objetos rey, hueco y objetivo
-    private void inicializar() {
+    public void inicializar() {
         for (int i = 0; i < matriz.length; i++) {
             for (int j = 0; j < matriz.length; j++) {
 
                 String dato = matriz[i][j].trim();
                 switch (dato) {
                     case "R":
-                        System.out.println("Rey creado");
                         rey = new Pieza("R", i, j);
                         break;
                     case "H":
-                        System.out.println("Hueco creado");
                         hueco = new Pieza("H", i, j);
                         break;
                     case "O":
-                        System.out.print("Objetivo creado");
                         objetivo = new Pieza("O", i, j);
                         break;
                 }
 
             }
         }
-        System.out.println("");
+    }
+
+    public boolean esObjetivo() {
+        return getPosicion("R")[0] == getPosicion("O")[0] && getPosicion("R")[1] == getPosicion("O")[1];
     }
 
     // @param posicion de la pieza
@@ -91,93 +106,22 @@ public class Tablero {
 
     // @param pieza
     // @return posicion x de la pieza indicada
-    public int getPosX(String pieza) {
-        int x = 0;
+    public int[] getPosicion(String pieza) {
+        int[] p = {0, 0};
 
         switch (pieza) {
             case "R":
-                x = rey.getPosX();
+                p = rey.getPosicion();
                 break;
             case "H":
-                x = hueco.getPosX();
+                p = hueco.getPosicion();
                 break;
             case "O":
-                x = objetivo.getPosX();
+                p = objetivo.getPosicion();
                 break;
         }
 
-        return x;
-    }
-
-    // @param pieza
-    // @return posicion y de la pieza indicada
-    public int getPosY(String pieza) {
-        int y = 0;
-
-        switch (pieza) {
-            case "R":
-                y = rey.getPosY();
-                break;
-            case "H":
-                y = hueco.getPosY();
-                break;
-            case "O":
-                y = objetivo.getPosY();
-                break;
-        }
-        return y;
-    }
-
-    // @param pieza y nuevas posiciones
-    // mueve la pieza a las nuevas posiciones
-    public boolean moverPieza(String pieza, int nuevaX, int nuevaY) {
-        boolean mover = false;
-
-        if ( pieza == "H" ) {
-            switch (getPieza(nuevaX, nuevaY)) {
-
-                case "A":
-                    if ( hueco.getPosX() != nuevaX && hueco.getPosY() != nuevaY) {
-                        setPieza("A", hueco.getPosX(), hueco.getPosY());
-                        setPieza("H", nuevaX, nuevaY);
-
-                        hueco.setPosicion(nuevaX, nuevaY);
-
-                        mover = true;
-                    }
-                    break;
-                case "T":
-                    if (hueco.getPosX() == nuevaX || hueco.getPosY() == nuevaY) {
-                        setPieza("T", hueco.getPosX(), hueco.getPosY());
-                        setPieza("H", nuevaX, nuevaY);
-
-                        hueco.setPosicion(nuevaX, nuevaY);
-
-                        mover = true;
-                    }
-                    break;
-                case "R":
-                    setPieza("R", hueco.getPosX(), hueco.getPosY());
-
-                    mostrarTablero();
-
-                    setPieza("H", rey.getPosX(), rey.getPosY());
-
-                    mostrarTablero();
-
-                    rey.setPosicion(hueco.getPosX(), hueco.getPosY());
-                    hueco.setPosicion(nuevaX, nuevaY);
-
-                    System.out.println("Posicion nueva del hueco: " + hueco.getPosX() + ", " + hueco.getPosY());
-                    System.out.println("Posicion nueva del rey: " + rey.getPosX() + ", " + rey.getPosY());
-
-                    mover = true;
-
-                    break;
-            }
-        }
-
-        return mover;
+        return p;
     }
 
 }

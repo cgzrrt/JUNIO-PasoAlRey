@@ -1,162 +1,96 @@
 package PasoAlRey;
 
+import java.util.List;
+
+import Estructuras.*;
+
 public class EscaladaMaxPendiente {
+    public void resolver (Tablero inicial) {
+        Tablero actual = inicial;
+        int pasos = 0;
+        int maxPasos = 1000;
 
-    // ATRIBUTOS
-    private Tablero t;
-    private double heuristica;
-    private int mejorPosX, mejorPosY;
-    private boolean[][] matrizEstados = new boolean[5][5]; // false: no visitado por el rey
+        System.out.println("Tablero inicial: ");
+        actual.mostrarTablero();
 
-    // METODOS
-    public EscaladaMaxPendiente(Tablero _t) {
-        t = _t;
-        heuristica = calcularHeuristica(t.getPosX("R"), t.getPosY("R"));
+        System.out.println("H inicial: " + heuristica(actual));
 
-        for (int i = 0; i < 5; i++) {
-            for (int j = 0; j < 5; j++) {
-                if (t.getPosX("R") == i && t.getPosY("R") == j) {
-                    matrizEstados[i][j] = true;
-                }
-                else
-                    matrizEstados[i][j] = false;
+        while (!actual.esObjetivo() && pasos < maxPasos && !reyConHueco(actual)) {
+            List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);
+
+            System.out.println("Imprimiendo sucesores: \n");
+
+            for (Tablero s : sucesores) {
+                s.mostrarTablero();
+                System.out.println("Heuristica: " + heuristica(s));
             }
-        }
-        System.out.println("La heuristica inicial es: " + heuristica);
-    }
 
+            System.out.println("\nSucesores impresos\n");
 
-    // @param Posicion del rey y el hueco
-    // @return heuristica
-    // calcula la heuristica del metodo
-    private double calcularHeuristica(int pReyX, int pReyY) {
-        double h;
-
-        // dR0 + DDHR + DOH*0.05
-
-        h = Math.abs( (pReyX - t.getPosX("0")) +  (pReyY - t.getPosY("O")) ) + Math.abs( (t.getPosX("H") - pReyX) + (t.getPosY("H") - pReyY) ) +
-                Math.abs( (t.getPosX("O") - t.getPosX("H")) + (t.getPosY("O") - t.getPosY("H")) )*0.5;
-
-//		if ( Math.abs( (pReyX - t.getPosX("O"))  + ( pReyY - t.getPosY("O") ) ) < Math.abs( (t.getPosX("O") - t.getPosX("H")) + (t.getPosY("O") - t.getPosY("H"))) ) {
-//			h = Math.abs( (pReyX - t.getPosX("O"))  + ( pReyY - t.getPosY("O") ) );
-//		}
-//		else {
-//			h = Math.abs( (pReyX - t.getPosX("O"))  + ( pReyY - t.getPosY("O") ) ) + Math.abs( (pReyX - t.getPosX("H")) + (pReyY - t.getPosY("H")) );
-//		}
-
-        return h;
-    }
-
-    // @param posicion x e y de hueco
-    // @return distancia d entre hueco y mejor posicion
-    private double calcularDistancia(int pHuecoX, int pHuecoY) {
-        double d;
-
-        d = Math.abs( ( pHuecoX - mejorPosX) + ( pHuecoY - mejorPosY )  ) ;
-
-        return d;
-    }
-
-
-    // @param posicion x e y
-    // @return true si el movimiento es válido, false en caso contrario
-    // calcula si el movimiento es posible o no
-    private boolean esValido(int x, int y) {
-        boolean valido = false;
-
-        if ( x >= 0 && x < 5 && y >= 0 && y < 5 ) {
-            if ( !t.getPieza(x, y).trim().equals("M") ) {
-                valido = true;
+            if (sucesores.isEmpty()) {
+                System.out.println("No hay movimientos posibles.");
+                break;
             }
-        }
-        return valido;
-    }
 
-    // calcula el mejor movimiento del rey
-    public void movimientoRey() {
+            Tablero mejorSucesor = null;
+            double mejorHeuristica = heuristica(actual);
 
-        boolean encontrado = false;
-        heuristica = calcularHeuristica(t.getPosX("R"), t.getPosY("R"));
-
-        for (int i = -1; i < 2; i++) {
-            for (int j = -1; j < 2; j++) {
-
-                if ( esValido( t.getPosX("R") + i, t.getPosY("R") + j ) ){
-
-                    System.out.println("Calculando posicion: " + (t.getPosX("R") + i) + (t.getPosY("R") + j));
-
-                    if (matrizEstados[t.getPosX("R")+i][t.getPosY("R")+j] == false) {
-
-                        double heurNueva = calcularHeuristica(t.getPosX("R")+i, t.getPosY("R")+j);
-                        System.out.println("La heuristica nueva es: " + heurNueva);
-
-                        if (heuristica > heurNueva) {
-                            mejorPosX = t.getPosX("R") + i;
-                            mejorPosY = t.getPosY("R") + j;
-
-                            heuristica = heurNueva;
-
-                            encontrado = true;
-                        }
-                    }
+            for (Tablero t : sucesores) {
+                double h = heuristica(t);
+                if (h < mejorHeuristica) {
+                    mejorHeuristica = h;
+                    mejorSucesor = t;
                 }
             }
+
+            if (mejorSucesor == null) {
+                System.out.println("No se encontró mejor sucesor");
+                if (!reyConHueco(actual)) {
+                    break;
+                }
+            } else if (!reyConHueco(actual)){
+                actual = mejorSucesor;
+            }
+
+            pasos++;
+            System.out.println("Pasos: " + pasos + ", heuristica: " + mejorHeuristica);
+            actual.mostrarTablero();
         }
 
-        if ( encontrado ) {
-
-            matrizEstados[mejorPosX][mejorPosY] = true;
-
-            System.out.println("El mejor movimiento es: " + mejorPosX + ", " + mejorPosY);
-
-            movimientoHueco();
-
+        if (actual.esObjetivo() || reyConHueco(actual)) {
+            System.out.println("Objetivo alcanzado en " + pasos + " pasos");
+        } else {
+            System.out.println ("No se pudo alcanzar el objetivo");
         }
+
     }
 
-    // mueve el hueco a la posicion del rey
-    public void movimientoHueco() {
-        int nIteraciones = 0;
-        while (t.getPosX("H") != mejorPosX && t.getPosY("H") != mejorPosY) {
+    private boolean reyConHueco(Tablero t) {
+        int [][] direcciones = {
+                {-1,0}, {1,0},
+                {0,-1}, {0,1},
+                {1,-1}, {1,1},
+                {-1,1}, {-1,-1}
+        };
 
 
-            boolean movido = false;
 
-            for (int i = -1; i < 2; i++) {
-                for (int j = -1; j < 2; j++) {
-                    double dActual = calcularDistancia(t.getPosX("H"), t.getPosY("H"));
-                    // System.out.println("Distancia del hueco al rey en la posicion " + (t.getPosX("H")+i) + ", " + (t.getPosY("H")+j) + ": " + calcularDistancia(t.getPosX("H")+i, t.getPosY("H") + j));
+        boolean juntos = false;
 
-                    if ( esValido( t.getPosX("H"), t.getPosY("H") + j ) &&
-                            dActual > calcularDistancia(t.getPosX("H")+i, t.getPosY("H") + j)
-                    ) {
-
-                        // System.out.println("Distancia del hueco al rey en la posicion " + (t.getPosX("H")+i) + ", " + (t.getPosY("H")+j) + ": " + calcularDistancia(t.getPosX("H")+i, t.getPosY("H") + j));
-
-                        if (t.moverPieza("H", t.getPosX("H")+i, t.getPosY("H")+j)) {
-                            movido = true;
-                            break;
-                        }
-                    }
-
-                    if ( movido ) break;
-                }
+        for (int[] d : direcciones) {
+            if ((t.getPosicion("R")[0] + d[0]) == t.getPosicion("O")[0] &&
+                    (t.getPosicion("R")[1] + d[1]) == t.getPosicion("O")[1]) {
+                juntos = true;
+                System.out.println("Rey con hueco");
             }
         }
 
-        // t.moverPieza("H", t.getPosX("R"), t.getPosY("R"));
-        t.mostrarTablero();
-
-        System.out.println("");
+        return juntos;
     }
-//
-//	private double calcularDistancia(int destinoX, int destinoY, int actualX, int actualY) {
-//	    return Math.abs(destinoX - actualX) + Math.abs(destinoY - actualY);
-//	}
 
-
-    public void escMaxPendiente ( ) {
-
+    private double heuristica(Tablero t) {
+        return (Math.abs (t.getPosicion("R")[0] - t.getPosicion("O")[0]) + Math.abs(t.getPosicion("R")[1] - t.getPosicion("O")[1])) +
+                (Math.abs(t.getPosicion("H")[0] - t.getPosicion("O")[0]) + Math.abs(t.getPosicion("H")[1] - t.getPosicion("O")[1])*0.5);
     }
 
 }
