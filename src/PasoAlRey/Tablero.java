@@ -65,6 +65,8 @@ public class Tablero {
             }
             System.out.print("\n");
         }
+
+        System.out.println("");
     }
 
     // inicializa el tablero y crea los objetos rey, hueco y objetivo
@@ -89,8 +91,74 @@ public class Tablero {
         }
     }
 
+    public boolean reyConHueco() {
+        int [][] direcciones = {
+                {-1,0}, {1,0},
+                {0,-1}, {0,1},
+                {1,-1}, {1,1},
+                {-1,1}, {-1,-1}
+        };
+
+        boolean juntos = false;
+
+        for (int[] d : direcciones) {
+            if ((getPosicion("R")[0] + d[0]) == getPosicion("O")[0] &&
+                    (getPosicion("R")[1] + d[1]) == getPosicion("O")[1]) {
+                juntos = true;
+            }
+        }
+
+        return juntos;
+    }
+
     public boolean esObjetivo() {
         return getPosicion("R")[0] == getPosicion("O")[0] && getPosicion("R")[1] == getPosicion("O")[1];
+    }
+
+    public String getPosicionHueco() {
+
+        char posF = ' ';
+        char posC = ' ';
+
+        switch (getPosicion("H")[0]) {
+            case 0:
+                posF = 'a';
+                break;
+            case 1:
+                posF = 'b';
+                break;
+            case 2:
+                posF = 'c';
+                break;
+            case 3:
+                posF = 'd';
+                break;
+            case 4:
+                posF = 'e';
+                break;
+        }
+
+        switch (getPosicion("H")[1]) {
+            case 0:
+                posC = '1';
+                break;
+            case 1:
+                posC = '2';
+                break;
+            case 2:
+                posC = '3';
+                break;
+            case 3:
+                posC = '4';
+                break;
+            case 4:
+                posC = '5';
+                break;
+        }
+
+        String posHueco = Character.toString(posF) + Character.toString(posC);
+
+        return posHueco;
     }
 
     // @param posicion de la pieza

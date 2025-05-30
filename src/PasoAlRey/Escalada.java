@@ -4,7 +4,13 @@ import java.util.*;
 
 public class Escalada {
 
+    private List<String> listaMovimientos = new ArrayList<>();
+
     public void resolver (Tablero inicial) {
+
+        // tiempo inicial de ejecucion
+        long horaInicio = System.nanoTime();
+
         Tablero actual = inicial;
         int pasos = 0;
         int maxPasos = 1000;
@@ -14,15 +20,15 @@ public class Escalada {
 
         System.out.println("H inicial: " + heuristica(actual));
 
-        while (!actual.esObjetivo() && pasos < maxPasos && !reyConHueco(actual)) {
-            List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);
+        while (pasos < maxPasos && !actual.reyConHueco()) {
+            List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);	// generamos todos los posibles caminos a tomar
 
 //			for (Tablero s : sucesores) {
 //				s.mostrarTablero();
 //				System.out.println("Heuristica: " + heuristica(s));
 //			}
 
-            if (sucesores.isEmpty()) {
+            if (sucesores.isEmpty()) { // si no hay ningun camino posible
                 System.out.println("No hay movimientos posibles.");
                 break;
             }
@@ -30,59 +36,59 @@ public class Escalada {
             Tablero mejorSucesor = null;
             double mejorHeuristica = heuristica(actual);
 
-            for (Tablero t : sucesores) {
+            for (Tablero t : sucesores) { // comparamos la heuristica de los sucesores con la h actual
                 double h = heuristica(t);
                 if (h < mejorHeuristica) {
                     mejorHeuristica = h;
                     mejorSucesor = t;
 
-                    break;
+                    break; // escalada simple: encontramos una heuristica mejor, cogemos ese camino
                 }
             }
 
             if (mejorSucesor == null) {
                 System.out.println("No se encontró mejor sucesor");
-                if (!reyConHueco(actual)) {
+                if (!actual.reyConHueco()) {
                     break;
                 }
-            } else if (!reyConHueco(actual)){
+            } else if (!actual.reyConHueco()){
                 actual = mejorSucesor;
             }
+
+            listaMovimientos.add(actual.getPosicionHueco());
 
             pasos++;
             System.out.println("Pasos: " + pasos + ", heuristica: " + mejorHeuristica);
             actual.mostrarTablero();
         }
 
-        if (actual.esObjetivo() || reyConHueco(actual)) {
+        if (actual.reyConHueco()) {
+            System.out.println("Posición final: ");
+            actual = ControlMovimiento.cambiarReyYObjetivo(actual);
+            actual.mostrarTablero();
+
+            pasos++;
+
             System.out.println("Objetivo alcanzado en " + pasos + " pasos");
         } else {
             System.out.println ("No se pudo alcanzar el objetivo");
         }
 
+        // mostrar pasos hueco:
+        System.out.print("Movimientos realizados por el hueco: ");
+        mostrarMovimientosHueco();
+
+        // tiempo final ejecucion
+        long horaFin = System.nanoTime();
+
+        System.out.println("\nTiempo de ejecución: " + (horaFin-horaInicio)/1e6 + " ms");
+
     }
 
-    private boolean reyConHueco(Tablero t) {
-        int [][] direcciones = {
-                {-1,0}, {1,0},
-                {0,-1}, {0,1},
-                {1,-1}, {1,1},
-                {-1,1}, {-1,-1}
-        };
-
-
-
-        boolean juntos = false;
-
-        for (int[] d : direcciones) {
-            if ((t.getPosicion("R")[0] + d[0]) == t.getPosicion("O")[0] &&
-                    (t.getPosicion("R")[1] + d[1]) == t.getPosicion("O")[1]) {
-                juntos = true;
-                System.out.println("Rey con hueco");
-            }
+    private void mostrarMovimientosHueco () {
+        for (int i = 0; i < listaMovimientos.size(); i++) {
+            System.out.print(listaMovimientos.get(i) + " ");
         }
-
-        return juntos;
     }
 
     private double heuristica(Tablero t) {

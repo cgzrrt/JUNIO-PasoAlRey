@@ -43,6 +43,23 @@ public class ControlMovimiento {
         return sucesores;
     }
 
+    public static Tablero cambiarReyYObjetivo(Tablero actual) {
+        Tablero nuevo = new Tablero(actual);
+
+        int[] posRey = new int[2];
+
+        posRey[0] = nuevo.getPosicion("R")[0];
+        posRey[1] = nuevo.getPosicion("R")[1];
+
+
+        nuevo.setPieza("R", nuevo.getPosicion("O")[0], nuevo.getPosicion("O")[1]);
+        nuevo.setPieza("O", posRey[0], posRey[1]);
+
+        nuevo.inicializar();
+
+        return nuevo;
+    }
+
     private static boolean esValido(int x, int y, Tablero t) {
         boolean valido = false;
 
