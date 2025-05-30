@@ -4,8 +4,8 @@ public class LinkedList {
     Nodo head = null;
     Nodo tail = null;
 
-    void addNode (String dato) {
-        Nodo newNodo = new Nodo(dato);
+    void addNode (String dato, double heuristica) {
+        Nodo newNodo = new Nodo(dato, heuristica);
 
         if (head == null) {
             head = newNodo;
