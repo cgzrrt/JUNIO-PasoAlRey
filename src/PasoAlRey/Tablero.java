@@ -91,6 +91,7 @@ public class Tablero {
         }
     }
 
+
     public boolean reyConHueco() {
         int [][] direcciones = {
                 {-1,0}, {1,0},
@@ -191,5 +192,14 @@ public class Tablero {
 
         return p;
     }
+
+    public String[][] getMatriz() {
+        return matriz;
+    }
+
+    public int getTamano () {
+        return tam;
+    }
+
 
 }

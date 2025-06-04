@@ -1,22 +1,26 @@
 package Estructuras;
 
+import PasoAlRey.Tablero;
+
 public class Nodo {
     private String dato;
     private double heuristica;
-    private Nodo next;
+    private Tablero estado;
+    private Nodo padre;
 
-    public Nodo (String dato, double heuristica) {
+    public Nodo (String dato, double heuristica, Tablero t) {
         this.dato = dato;
         this.heuristica = heuristica;
-        next = null;
+        estado = t;
+        padre = null;
     }
 
-    public void setNext (Nodo nodo) {
-        next = nodo;
+    public void setPadre (Nodo nodo) {
+        padre = nodo;
     }
 
-    public Nodo getNext () {
-        return next;
+    public Nodo getPadre () {
+        return padre;
     }
 
     public String getDato() {
@@ -27,4 +31,12 @@ public class Nodo {
         return heuristica;
     }
 
+    public Tablero getTablero() {
+        return estado;
+    }
+
+    @Override
+    public String toString() {
+        return "Nodo(" + dato + ", " + heuristica + ") ";
+    }
 }
