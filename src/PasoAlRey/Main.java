@@ -6,7 +6,7 @@ public class Main {
 
     public static void main(String[] args) {
         Tablero tablero;
-        File fichero = new File("PASOALREY1.txt"); // NOTA: los tableros 3 y 5 no tienen solución
+        File fichero = new File("PASOALREY2.txt"); // NOTA: los tableros 3 y 5 no tienen solución
 
         tablero = new Tablero(fichero);
 
@@ -25,6 +25,12 @@ public class Main {
         System.out.println("\n\n---- PRIMERO MEJOR ----");
         PrimeroMejor pMejor = new PrimeroMejor();
         pMejor.resolver(tablero);
+
+        System.out.println("");
+
+        System.out.println("\n\n---- ESTRELLA (A*) ----");
+        Estrella estr = new Estrella();
+        estr.resolver(tablero);
     }
 
 }
