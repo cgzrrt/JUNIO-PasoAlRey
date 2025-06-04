@@ -4,6 +4,7 @@ import java.util.*;
 import Estructuras.Nodo;
 
 /*
+
 PRIMERO MEJOR:
 
  Guarda en una lista los nodos abiertos que aún no hemos explorado
@@ -24,7 +25,7 @@ public class PrimeroMejor {
     List<Tablero> listaTablerosSolución = new ArrayList<>();
 
     // @param tablero dado por el profesor
-    // intenta resolver el tabler mediante la búsqueda de primero mejor
+    // intenta resolver el tablero mediante la búsqueda de primero mejor
     public void resolver(Tablero inicial) {
         long horaIni = System.nanoTime();
         int pasos = 0;
@@ -48,7 +49,7 @@ public class PrimeroMejor {
                 // comprobamos si esta en la lista abiertos
                 for (int i = 0; i < listaAbiertos.size(); i++) {
                     if (tablerosIguales(listaAbiertos.get(i).getTablero(), t)) {
-                        estaCerrados = true;
+                        estaAbiertos = true;
                     }
                 }
 
