@@ -22,6 +22,12 @@ public class Main {
 
         System.out.println("");
 
+        System.out.println("\n\n---- ESCALADA SIMPLE ESTOCÁSTICA---- ");
+        Escalada escEst = new Escalada();
+        escEst.resolver(tablero);
+
+        System.out.println("");
+
         System.out.println("\n\n---- PRIMERO MEJOR ----");
         PrimeroMejor pMejor = new PrimeroMejor();
         pMejor.resolver(tablero);
