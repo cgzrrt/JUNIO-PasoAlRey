@@ -1,42 +1,85 @@
 package PasoAlRey;
 
 import java.io.*;
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
-        Tablero tablero;
-        File fichero = new File("PASOALREY2.txt"); // NOTA: los tableros 3 y 5 no tienen solución
+        Tablero tablero = null;
+        ElegirTablero elegirTablero = new ElegirTablero();
+        File fichero = elegirTablero.elegirUno();
 
-        tablero = new Tablero(fichero);
+        if(fichero.exists()) {
+            tablero = new Tablero(fichero);
+        }
 
-        System.out.println("---- ESCALADA SIMPLE ---- ");
-        Escalada esc = new Escalada();
-        esc.resolver(tablero);
+        Scanner sc = new Scanner(System.in);
+        String opcion;
 
-        System.out.println("");
+        System.out.println("\n           TÉCNICAS DE RESOLUCIÓN: ");
+        System.out.println("[1] Escalada simple");
+        System.out.println("[2] Escalada máxima pendiente");
+        System.out.println("[3] Escalada simple estocástica");
+        System.out.println("[4] Primero mejor");
+        System.out.println("[5] Estrella (A*)");
+        System.out.println("[0] Terminar programa");
 
-        System.out.println( "\n\n---- ESCALADA MAX PENDIENTE ----" );
-        EscaladaMaxPendiente escMP = new EscaladaMaxPendiente();
-        escMP.resolver(tablero);
 
-        System.out.println("");
+        while (true) {
+            System.out.print("\nIngresa una opcion: ");
+            opcion = sc.nextLine().trim().toUpperCase();
 
-        System.out.println("\n\n---- ESCALADA SIMPLE ESTOCÁSTICA---- ");
-        Escalada escEst = new Escalada();
-        escEst.resolver(tablero);
+            switch (opcion) {
+                case "1":
+                    System.out.println("\n\n---- ESCALADA SIMPLE ---- ");
+                    Escalada esc = new Escalada();
+                    esc.resolver(tablero);
 
-        System.out.println("");
+                    System.out.println("");
+                break;
 
-        System.out.println("\n\n---- PRIMERO MEJOR ----");
-        PrimeroMejor pMejor = new PrimeroMejor();
-        pMejor.resolver(tablero);
+                case "2":
+                    System.out.println("\n\n---- ESCALADA MAX PENDIENTE ----");
+                    EscaladaMaxPendiente escMP = new EscaladaMaxPendiente();
+                    escMP.resolver(tablero);
 
-        System.out.println("");
+                    System.out.println("");
+                break;
 
-        System.out.println("\n\n---- ESTRELLA (A*) ----");
-        Estrella estr = new Estrella();
-        estr.resolver(tablero);
+                case "3":
+                    System.out.println("\n\n---- ESCALADA SIMPLE ESTOCÁSTICA---- ");
+                    Escalada escEst = new Escalada();
+                    escEst.resolver(tablero);
+
+                    System.out.println("");
+                break;
+
+                case "4":
+                    System.out.println("\n\n---- PRIMERO MEJOR ----");
+                    PrimeroMejor pMejor = new PrimeroMejor();
+                    pMejor.resolver(tablero);
+
+                    System.out.println("");
+                break;
+
+                case "5":
+                    System.out.println("\n\n---- ESTRELLA (A*) ----");
+                    Estrella estr = new Estrella();
+                    estr.resolver(tablero);
+
+                    System.out.println("");
+                break;
+
+                case "0":
+                    System.out.println("Programa terminado.");
+                    return;
+
+                default:
+                    System.out.println("Opción no valida");
+
+            }
+        }
     }
 
 }
