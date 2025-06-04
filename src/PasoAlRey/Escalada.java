@@ -14,6 +14,7 @@ public class Escalada {
         Tablero actual = inicial;
         int pasos = 0;
         int maxPasos = 1000;
+        int nNodos = 0;
 
         System.out.println("Tablero inicial: ");
         actual.mostrarTablero();
@@ -44,6 +45,8 @@ public class Escalada {
 
                     break; // escalada simple: encontramos una heuristica mejor, cogemos ese camino
                 }
+
+                nNodos++;
             }
 
             if (mejorSucesor == null) {
@@ -77,6 +80,7 @@ public class Escalada {
         // mostrar pasos hueco:
         System.out.print("Movimientos realizados por el hueco: ");
         mostrarMovimientosHueco();
+        System.out.println("\nNodos generados: " + nNodos);
 
         // tiempo final ejecucion
         long horaFin = System.nanoTime();

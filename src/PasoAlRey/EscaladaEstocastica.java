@@ -9,14 +9,13 @@ public class EscaladaEstocastica {
 
     public void resolver (Tablero inicial) {
 
-        System.out.println("\n ALFA =" + ALFA);
-
         // tiempo inicial de ejecucion
         long horaInicio = System.nanoTime();
 
         Tablero actual = inicial;
         int pasos = 0;
         int maxPasos = 1000;
+        int nNodos = 0;
 
         System.out.println("Tablero inicial: ");
         actual.mostrarTablero();
@@ -43,6 +42,8 @@ public class EscaladaEstocastica {
 
                     break; // escalada simple: encontramos una heuristica mejor, cogemos ese camino
                 }
+
+                nNodos++;
             }
 
             if (mejorSucesor == null) {
@@ -76,6 +77,7 @@ public class EscaladaEstocastica {
         // mostrar pasos hueco:
         System.out.print("Movimientos realizados por el hueco: ");
         mostrarMovimientosHueco();
+        System.out.println("\nNodos generados: " + nNodos);
 
         // tiempo final ejecucion
         long horaFin = System.nanoTime();

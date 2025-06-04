@@ -15,6 +15,7 @@ public class EscaladaMaxPendiente {
         Tablero actual = inicial;
         int pasos = 0;
         int maxPasos = 1000;
+        int nNodos = 0;
 
         System.out.println("Tablero inicial: ");
         actual.mostrarTablero();
@@ -47,6 +48,8 @@ public class EscaladaMaxPendiente {
                     mejorHeuristica = h;
                     mejorSucesor = t;
                 }
+
+                nNodos++;
             }
 
             if (mejorSucesor == null) {
@@ -80,6 +83,7 @@ public class EscaladaMaxPendiente {
         // mostrar pasos hueco
         System.out.print("Movimientos realizados por el hueco: ");
         mostrarMovimientosHueco();
+        System.out.println("\nNodos generados: " + nNodos);
 
 
         // tiempo final ejecucion
