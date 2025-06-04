@@ -28,7 +28,7 @@ public class PrimeroMejor {
     public void resolver(Tablero inicial) {
         long horaIni = System.nanoTime();
         int pasos = 0;
-        int nNodos = 0;;
+        int nNodos = 0;
         Nodo nActual = new Nodo(inicial.getPosicionHueco(), heuristica(inicial), inicial);
 
         listaAbiertos.add(nActual);
