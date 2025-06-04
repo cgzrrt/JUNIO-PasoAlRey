@@ -1,0 +1,5 @@
+T, A, A, T, T,
+M, T, A, A, T,
+T, M, M, T, A,
+O, T, T, T, T,
+T, T, H, R, T,
