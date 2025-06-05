@@ -128,7 +128,7 @@ public class Estrella {
         if (nActual.getTablero().reyConHueco()) {
             solucionado = true;
             Tablero tFinal = ControlMovimiento.cambiarReyYObjetivo(nActual.getTablero());
-            listaMovimientosHueco.add(tFinal.getPosicionHueco());
+            //listaMovimientosHueco.add(tFinal.getPosicionHueco());
             listaTablerosSolución.add(tFinal);
             pasos++;
         }
