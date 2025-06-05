@@ -50,7 +50,7 @@ public class Main {
                 case "3":
                     System.out.println("\n\n---- ESCALADA SIMPLE ESTOCÁSTICA---- ");
                     System.out.println("\n ALFA = 1.0" );
-                    Escalada escEst = new Escalada();
+                    EscaladaEstocastica escEst = new EscaladaEstocastica();
                     escEst.resolver(tablero);
 
                     System.out.println("");

@@ -36,7 +36,7 @@ public class EscaladaEstocastica {
 
             for (Tablero t : sucesores) { // comparamos la heuristica de los sucesores con la h actual
                 double h = heuristica(t);
-                if ((mejorHeuristica - h) >= ALFA) { //heuristica con mejora en h
+                if ((mejorHeuristica - h) >= ALFA || h < mejorHeuristica) { //heuristica con mejora en h
                     mejorHeuristica = h;
                     mejorSucesor = t;
 
