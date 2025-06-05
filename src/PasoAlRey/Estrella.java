@@ -30,7 +30,10 @@ public class Estrella {
         long horaIni = System.nanoTime();
         int pasos = 0;
         int nNodos = 0;
-        Nodo nActual = new Nodo(inicial.getPosicionHueco(), funcionEstrella(inicial), inicial);
+
+        Nodo nActual = new Nodo(inicial.getPosicionHueco(), funcionEstrella(inicial,0), inicial);
+        nActual.setProfundidad(0);
+        int g = 1;
 
         listaAbiertos.add(nActual);
 
@@ -40,62 +43,79 @@ public class Estrella {
 
             List<Tablero> sucesores = ControlMovimiento.generarSucesores(nActual.getTablero()); // genereamos los posibles hijos
 
-//			System.out.println("Paso: ");
-//			nActual.getTablero().mostrarTablero();
-//			System.out.println("Heurística: " + nActual.getHeuristica());
-
-//			for (Tablero t : sucesores) {
-//				System.out.println("Heurística del hijo: " + funcionEstrella(t) + " en: " + t.getPosicionHueco());
-//				t.mostrarTablero();
-//				System.out.print("\nLista abiertos: ");
-//				mostrarLista(listaAbiertos);
-//			}
+//
 
             // para cada sucesor:
             for (Tablero t : sucesores) {
                 boolean estaAbiertos = false;
                 boolean estaCerrados = false;
 
-//				System.out.print("\nEstado actual: " + t.getPosicionHueco() + ", " + funcionEstrella(t));
-//				System.out.print("\nLista abiertos: ");
-//				mostrarLista(listaAbiertos);
-//				System.out.print("Lista cerrados: ");
-//				mostrarLista(listaCerrados);
+                Nodo rAbierto = encontrarNodo(listaAbiertos, t);
+                Nodo rCerrado = encontrarNodo(listaCerrados, t);
+                int profundidad = nActual.getProfundidad() + g;
+                double fEstrella = funcionEstrella(t,profundidad);
 
-                // comprobamos si esta en la lista abiertos
-                for (int i = 0; i < listaAbiertos.size(); i++) {
-                    if (tablerosIguales(listaAbiertos.get(i).getTablero(), t)) {
-                        // actualizar el nodo
-                        if (funcionEstrella(t) < listaAbiertos.get(i).getHeuristica()) {
-                            listaAbiertos.remove(i);
-                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
-                            nuevo.setPadre(nActual);
-                            listaAbiertos.add(nuevo);
-                        }
+                if(rAbierto != null){
+                    if(fEstrella > rAbierto.getProfundidad()){
+                        listaAbiertos.remove(rAbierto);
+                        Nodo n = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                        n.setPadre(nActual);
+                        n.setProfundidad(profundidad);
+                        listaAbiertos.add(n);
+
                         estaAbiertos = true;
                     }
+                    continue;
                 }
 
-                // comprobamos si esta en la lista cerrados
-                for (int j = 0; j < listaCerrados.size(); j++) {
-                    // System.out.println("Estamos en: " + listaCerrados.get(j).getTablero().getPosicionHueco() + ", " + listaCerrados.get(j).getHeuristica());
-                    if (tablerosIguales(listaCerrados.get(j).getTablero(), t)) {
-                        // actualizar el nodo
-                        if (funcionEstrella(t) < listaCerrados.get(j).getHeuristica()) {
-                            listaCerrados.remove(j);
-                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
-                            nuevo.setPadre(nActual);
-                            listaAbiertos.add(nuevo);
-                        }
+                if(rCerrado != null){
+                    if(fEstrella < rCerrado.getProfundidad()){  // actualizamos si es mejor tmb en cerrado (viene en lo apuntes)
+                        listaCerrados.remove(rCerrado);
+                        Nodo n = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                        n.setPadre(nActual);
+                        n.setProfundidad(profundidad);
+                        listaCerrados.add(n);
+
                         estaCerrados = true;
                     }
+                    continue;
                 }
+//
+
+                // comprobamos si esta en la lista abiertos
+//                for (int i = 0; i < listaAbiertos.size(); i++) {
+//                    if (tablerosIguales(listaAbiertos.get(i).getTablero(), t)) {
+//                        // actualizar el nodo
+//                        if (funcionEstrella(t) < listaAbiertos.get(i).getHeuristica()) {
+//                            listaAbiertos.remove(i);
+//                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
+//                            nuevo.setPadre(nActual);
+//                            listaAbiertos.add(nuevo);
+//                        }
+//                        estaAbiertos = true;
+//                    }
+//                }
+
+//                // comprobamos si esta en la lista cerrados
+//                for (int j = 0; j < listaCerrados.size(); j++) {
+//                    // System.out.println("Estamos en: " + listaCerrados.get(j).getTablero().getPosicionHueco() + ", " + listaCerrados.get(j).getHeuristica());
+//                    if (tablerosIguales(listaCerrados.get(j).getTablero(), t)) {
+//                        // actualizar el nodo
+//                        if (funcionEstrella(t) < listaCerrados.get(j).getHeuristica()) {
+//                            listaCerrados.remove(j);
+//                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
+//                            nuevo.setPadre(nActual);
+//                            listaAbiertos.add(nuevo);
+//                        }
+//                        estaCerrados = true;
+//                    }
+//                }
+
                 // si no esta en ninguna lista, añadimos el hijo
-                if (!estaAbiertos && !estaCerrados) {
-                    Nodo nHijo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
-                    nHijo.setPadre(nActual);
-                    listaAbiertos.add(nHijo);
-                }
+                Nodo nHijo = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                nHijo.setPadre(nActual);
+                nHijo.setProfundidad(profundidad);
+                listaAbiertos.add(nHijo);
                 nNodos++;
             }
             // una vez añadimos los hijos, ordenamos la lista por heuristica
@@ -132,7 +152,7 @@ public class Estrella {
         System.out.println("Estados escogidos para intentar llegar al objetivo:\n");
         for (int i = 0; i < listaTablerosSolución.size(); i++) {
             System.out.println("Paso " + i + ": ");
-            System.out.println("Función f'(n): " + funcionEstrella(listaTablerosSolución.get(i)));
+            System.out.println("Función f'(n): " + funcionEstrella(listaTablerosSolución.get(i),i));
             listaTablerosSolución.get(i).mostrarTablero();
         }
 
@@ -150,6 +170,13 @@ public class Estrella {
         // tiempo final ejecución
         long horaFin = System.nanoTime();
         System.out.println("Tiempo de ejecución: " + (horaFin-horaIni)/1e6 + " ms");
+    }
+
+    private Nodo encontrarNodo(List<Nodo> lista, Tablero t) {
+        for (Nodo n : lista) {
+            if(tablerosIguales(n.getTablero(), t)) { return n; }
+        }
+        return null;
     }
 
     private void mostrarLista(List<Nodo> lista) {
@@ -176,9 +203,8 @@ public class Estrella {
         return esIgual;
     }
 
-    private double funcionEstrella (Tablero t) {
+    private double funcionEstrella (Tablero t, int g) {
         double h = heuristica(t);
-        double g = 1;
         return h + g;
     }
 
@@ -216,3 +242,4 @@ public class Estrella {
         });
     }
 }
+
