@@ -101,8 +101,12 @@ public class PrimeroMejor {
 
         // mostrar la información
         System.out.println("\nEstados escogidos para intentar llegar al objetivo:\n");
+
+        System.out.println("Tablero inicial: \n");
+        inicial.mostrarTablero();
+
         for (int i = 0; i < listaTablerosSolución.size(); i++) {
-            System.out.println("Paso " + i + ": ");
+            System.out.println("Paso " + (i+1) + ": ");
             System.out.println("Heurística: " + heuristica(listaTablerosSolución.get(i)));
             listaTablerosSolución.get(i).mostrarTablero();
         }

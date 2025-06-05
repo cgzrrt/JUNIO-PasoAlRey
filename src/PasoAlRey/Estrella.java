@@ -150,8 +150,12 @@ public class Estrella {
 
         // mostrar la información
         System.out.println("Estados escogidos para intentar llegar al objetivo:\n");
+
+        System.out.println("Tablero inicial: \n");
+        inicial.mostrarTablero();
+
         for (int i = 0; i < listaTablerosSolución.size(); i++) {
-            System.out.println("Paso " + i + ": ");
+            System.out.println("Paso " + (i+1) + ": ");
             System.out.println("Función f'(n): " + funcionEstrella(listaTablerosSolución.get(i),i));
             listaTablerosSolución.get(i).mostrarTablero();
         }
