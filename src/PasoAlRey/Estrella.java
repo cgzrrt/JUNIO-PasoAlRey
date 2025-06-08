@@ -183,13 +183,6 @@ public class Estrella {
         return null;
     }
 
-    private void mostrarLista(List<Nodo> lista) {
-        for (int i = 0; i < lista.size(); i++) {
-            System.out.print("(" + lista.get(i).getDato() + ", " + lista.get(i).getHeuristica() + ") ");
-        }
-        System.out.println();
-    }
-
 
     // @param tableros a comparar
     // @return true si son iguales, false en caso contrario
