@@ -27,7 +27,6 @@ public class EscaladaMaxPendiente {
 
         while (pasos < maxPasos && !actual.reyConObjetivo()) {
             List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);
-
             nNodos += sucesores.size();
 
             if (sucesores.isEmpty()) {
@@ -36,7 +35,6 @@ public class EscaladaMaxPendiente {
             }
 
             Tablero mejorSucesor = null;
-            // double heurActual = heuristica(actual);
             double mejorHeuristica = heuristica(actual);
 
             for (Tablero t : sucesores) {
@@ -49,11 +47,9 @@ public class EscaladaMaxPendiente {
 
             if (mejorSucesor == null) {
                 System.out.println("No se encontró mejor sucesor");
-                if (!actual.reyConObjetivo()) {
                     break;
-                }
             }
-            else {
+
                 actual = mejorSucesor;
 
                 // Agregar posición del hueco solo si no es igual a la última registrada
@@ -65,32 +61,18 @@ public class EscaladaMaxPendiente {
                 listaTableroSolucion.add(actual); // Guardar sucesor como parte de la solución
                 pasos++;
 
-//                System.out.println("Pasos: " + pasos + ", heurística: " + mejorHeuristica);
-//                actual.mostrarTablero();
-            }
+
 
             if (actual.reyConObjetivo()) {
                 solucionado = true;
-
-                String nuevaPosicionFinal = actual.getCoordenada("H");
-                if (listaMovimientos.isEmpty() || !nuevaPosicionFinal.equals(listaMovimientos.get(listaMovimientos.size() - 1))) {
-                    listaMovimientos.add(nuevaPosicionFinal);
-                }
-                nuevaPosicionFinal = actual.getCoordenada("R");
-                listaMovimientos.add(nuevaPosicionFinal);
-
+                listaMovimientos.add(actual.getCoordenada("R"));
+                actual = ControlMovimiento.cambiarReyYObjetivo(actual);
                 listaTableroSolucion.add(actual);
                 nNodos++;
                 pasos++;
-                break;
             }
         }
 
-//        System.out.print("\nMovimientos realizados por el hueco: ");
-//        mostrarMovimientosHueco();
-//
-//        System.out.println("\nNodos generados: " + nodosGenerados);
-//        // System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
 
         if (solucionado) {
             System.out.println("\n#### Solución encontrada ####");
