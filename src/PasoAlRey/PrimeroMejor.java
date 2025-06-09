@@ -19,7 +19,7 @@ PRIMERO MEJOR:
 
 public class PrimeroMejor {
     // listas que usaremos para guardar información
-    List<String> listaMovimientosHueco = new ArrayList<>();
+    List<String> listaMovimientos = new ArrayList<>();
     List<Nodo> listaAbiertos = new LinkedList<>();
     List<Nodo> listaCerrados = new LinkedList<>();
     List<Tablero> listaTablerosSolución = new ArrayList<>();
@@ -28,13 +28,13 @@ public class PrimeroMejor {
     // intenta resolver el tablero mediante la búsqueda de primero mejor
     public void resolver(Tablero inicial) {
         long horaIni = System.nanoTime();
-        int pasos = 0;
+        // int pasos = 0;
         int nNodos = 0;
-        Nodo nActual = new Nodo(inicial.getPosicionHueco(), heuristica(inicial), inicial);
+        Nodo nActual = new Nodo(inicial.getCoordenada("H"), heuristica(inicial), inicial);
 
         listaAbiertos.add(nActual);
 
-        while (!nActual.getTablero().reyConHueco() && !listaAbiertos.isEmpty()) {
+        while (!nActual.getTablero().reyConObjetivo() && !listaAbiertos.isEmpty()) {
             nActual = listaAbiertos.remove(0); // estamos en el primer nodo de la lista
             // añadimos a la lista de cerrados
             listaCerrados.add(nActual);
@@ -62,7 +62,7 @@ public class PrimeroMejor {
 
                 // si no esta en ninguna lista, añadimos el hijo
                 if (!estaAbiertos && !estaCerrados) {
-                    Nodo nHijo = new Nodo(t.getPosicionHueco(), heuristica(t), t);
+                    Nodo nHijo = new Nodo(t.getCoordenada("H"), heuristica(t), t);
                     nHijo.setPadre(nActual);
                     listaAbiertos.add(nHijo);
                 }
@@ -76,12 +76,12 @@ public class PrimeroMejor {
         boolean solucionado = false;
 
         // comprobamos estado del tablero tras el bucle
-        if (nActual.getTablero().reyConHueco()) {
+        if (nActual.getTablero().reyConObjetivo()) {
             solucionado = true;
             Tablero tFinal = ControlMovimiento.cambiarReyYObjetivo(nActual.getTablero());
-            //listaMovimientosHueco.add(tFinal.getPosicionHueco());
+            listaMovimientos.add(nActual.getTablero().getCoordenada("R"));
             listaTablerosSolución.add(tFinal);
-            pasos++;
+            // pasos++;
         }
 
         // hay que ir de padre en padre para sacar los movimientos
@@ -89,38 +89,38 @@ public class PrimeroMejor {
 
         // movimientos realizados por el hueco para esta solución
         while (nodoLista.getPadre() != null) { // mientras no lleguemos al primer nodo
-            listaMovimientosHueco.add(nodoLista.getDato());
             listaTablerosSolución.add(nodoLista.getTablero());
+            listaMovimientos.add(nodoLista.getDato());
             nodoLista = nodoLista.getPadre();
 
-            pasos++;
+            // pasos++;
         }
         // le damos la vuelta a las listas para mostrarlas en orden
-        Collections.reverse(listaMovimientosHueco);
+        Collections.reverse(listaMovimientos);
         Collections.reverse(listaTablerosSolución);
 
-        // mostrar la información
-        System.out.println("\nEstados escogidos para intentar llegar al objetivo:\n");
-
-        System.out.println("Tablero inicial: \n");
+        // System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
+        System.out.print("Tablero inicial: \n");
         inicial.mostrarTablero();
 
-        for (int i = 0; i < listaTablerosSolución.size(); i++) {
-            System.out.println("Paso " + (i+1) + ": ");
-            System.out.println("Heurística: " + heuristica(listaTablerosSolución.get(i)));
-            listaTablerosSolución.get(i).mostrarTablero();
-        }
-
-        System.out.print("\nMovimientos realizados por el hueco: ");
-        mostrarMovimientosHueco();
-        System.out.println("\nNodos generados: " + nNodos);
-        System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
-
         if (solucionado) {
-            System.out.println("\n####Solución encontrada####\n");
+            System.out.println("\n#### Solución encontrada ####\n");
+
+            // mostrar la información
+            System.out.println("\nEstados escogidos para llegar al objetivo:\n");
+
+            for (int i = 0; i < listaTablerosSolución.size(); i++) {
+                System.out.println("Paso " + (i+1) + ": ");
+                System.out.println("Heurística: " + heuristica(listaTablerosSolución.get(i)));
+                listaTablerosSolución.get(i).mostrarTablero();
+            }
+            // mostrar lista movimientos
+            System.out.print("\nSecuencia de movimientos: ");
+            mostrarMovimientos();
         } else {
-            System.out.println("\n####No se pudo encontrar solución####\n");
+            System.out.println("\n####No se pudo encontrar solución####");
         }
+        System.out.println("\nNodos generados: " + nNodos);
 
         // tiempo final ejecución
         long horaFin = System.nanoTime();
@@ -153,10 +153,10 @@ public class PrimeroMejor {
     }
 
     // muestra los movimientos realizados por el hueco
-    private void mostrarMovimientosHueco () {
-        for (int i = 0; i < listaMovimientosHueco.size(); i++) {
-            System.out.print(listaMovimientosHueco.get(i));
-            if (i != listaMovimientosHueco.size()-1) {
+    private void mostrarMovimientos () {
+        for (int i = 0; i < listaMovimientos.size(); i++) {
+            System.out.print(listaMovimientos.get(i));
+            if (i != listaMovimientos.size()-1) {
                 System.out.print(", ");
             }
         }

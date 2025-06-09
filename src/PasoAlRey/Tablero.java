@@ -83,6 +83,7 @@ public class Tablero {
                         hueco = new Pieza("H", i, j);
                         break;
                     case "O":
+                    case "X":
                         objetivo = new Pieza("O", i, j);
                         break;
                 }
@@ -92,7 +93,7 @@ public class Tablero {
     }
 
 
-    public boolean reyConHueco() {
+    public boolean reyConObjetivo() {
         int [][] direcciones = {
                 {-1,0}, {1,0},
                 {0,-1}, {0,1},
@@ -114,6 +115,52 @@ public class Tablero {
 
     public boolean esObjetivo() {
         return getPosicion("R")[0] == getPosicion("O")[0] && getPosicion("R")[1] == getPosicion("O")[1];
+    }
+
+    public String getCoordenada(String pieza) {
+
+        char posF = ' ';
+        char posC = ' ';
+
+        switch (getPosicion(pieza)[0]) {
+            case 0:
+                posF = 'a';
+                break;
+            case 1:
+                posF = 'b';
+                break;
+            case 2:
+                posF = 'c';
+                break;
+            case 3:
+                posF = 'd';
+                break;
+            case 4:
+                posF = 'e';
+                break;
+        }
+
+        switch (getPosicion(pieza)[1]) {
+            case 0:
+                posC = '1';
+                break;
+            case 1:
+                posC = '2';
+                break;
+            case 2:
+                posC = '3';
+                break;
+            case 3:
+                posC = '4';
+                break;
+            case 4:
+                posC = '5';
+                break;
+        }
+
+        String posPieza= Character.toString(posF) + Character.toString(posC);
+
+        return posPieza;
     }
 
     public String getPosicionHueco() {
@@ -186,6 +233,7 @@ public class Tablero {
                 p = hueco.getPosicion();
                 break;
             case "O":
+            //case "X":
                 p = objetivo.getPosicion();
                 break;
         }

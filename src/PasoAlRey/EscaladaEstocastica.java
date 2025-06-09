@@ -25,9 +25,9 @@ public class EscaladaEstocastica {
 
         boolean solucionado = false;
 
-        while (pasos < maxPasos && !actual.reyConHueco()) {
+        while (pasos < maxPasos && !actual.reyConObjetivo()) {
             List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);	// generamos todos los posibles caminos a tomar
-
+            nNodos += sucesores.size();
 
             if (sucesores.isEmpty()) { // si no hay ningun camino posible
                 System.out.println("No hay movimientos posibles.");
@@ -45,8 +45,6 @@ public class EscaladaEstocastica {
 
                     break; // escalada simple: encontramos una heuristica mejor, cogemos ese camino
                 }
-
-                nNodos++;
             }
 
             if (mejorSucesor == null) {
@@ -55,40 +53,43 @@ public class EscaladaEstocastica {
             }
 
             actual = mejorSucesor;
-            listaMovimientos.add(actual.getPosicionHueco());
+            listaMovimientos.add(actual.getCoordenada("H"));
             listaTablerosSolucion.add(actual);
-
             pasos++;
 
-            System.out.println("Pasos: " + pasos + ", heuristica: " + mejorHeuristica);
-            actual.mostrarTablero();
 
-            if (actual.reyConHueco()) {
+            if (actual.reyConObjetivo()) {
                 solucionado = true;
+                listaMovimientos.add(actual.getCoordenada("R"));
                 actual = ControlMovimiento.cambiarReyYObjetivo(actual);
-                //listaMovimientos.add(actual.getPosicionHueco());
                 listaTablerosSolucion.add(actual);
+                nNodos++;
                 pasos++;
             }
         }
 
-        // mostrar pasos hueco:
-        System.out.print("Movimientos realizados por el hueco: ");
-        mostrarMovimientosHueco();
-        System.out.println("\nNodos generados: " + nNodos);
-        System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
-
         if (solucionado) {
-            System.out.println("\n####Solución encontrada####");
+            System.out.println("\n#### Solución encontrada ####");
+            // mostrar estados
+            for (int i = 0; i < listaTablerosSolucion.size(); i++) {
+                System.out.println("Paso: " + (i+1));
+                System.out.println("Heurística: " + heuristica(listaTablerosSolucion.get(i)));
+                listaTablerosSolucion.get(i).mostrarTablero();
+            }
+            // mostrar lista movimientos
+            System.out.print("\nSecuencia de movimientos: ");
+            mostrarMovimientos();
+        } else {
+            System.out.print("\n#### No se pudo alcanzar una solución ####");
         }
-        // tiempo final ejecucion
+        // numero de nodos generados
+        System.out.println("\nNodos generados: " + nNodos);
         long horaFin = System.nanoTime();
-
         System.out.println("\nTiempo de ejecución: " + (horaFin-horaInicio)/1e6 + " ms");
 
     }
 
-    private void mostrarMovimientosHueco () {
+    private void mostrarMovimientos () {
         for (int i = 0; i < listaMovimientos.size(); i++) {
             System.out.print(listaMovimientos.get(i) + " ");
         }
@@ -101,4 +102,3 @@ public class EscaladaEstocastica {
                         Math.abs(t.getPosicion("H")[1] - t.getPosicion("O")[1])*0.5);
     }
 }
-

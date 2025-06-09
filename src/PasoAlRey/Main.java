@@ -35,7 +35,9 @@ public class Main {
 
                         //1
 
-                        System.out.println("\n\n---- ESCALADA SIMPLE ---- ");
+            System.out.println("\n-------------------------");
+            System.out.println("---- ESCALADA SIMPLE ----");
+            System.out.println("-------------------------");
                         Escalada esc = new Escalada();
                         esc.resolver(tablero);
 
@@ -43,7 +45,9 @@ public class Main {
 
                         //2
 
-                        System.out.println("\n\n---- ESCALADA MAX PENDIENTE ----");
+            System.out.println("\n-----------------------------------");
+            System.out.println("---- ESCALADA MÁXIMA PENDIENTE ----");
+            System.out.println("-----------------------------------");
                         EscaladaMaxPendiente escMP = new EscaladaMaxPendiente();
                         escMP.resolver(tablero);
 
@@ -51,7 +55,9 @@ public class Main {
 
                         //3
 
-                        System.out.println("\n\n---- ESCALADA SIMPLE ESTOCÁSTICA---- ");
+            System.out.println("\n------------------------------");
+            System.out.println("---- ESCALADA ESTOCÁSTICA ----");
+            System.out.println("------------------------------");
                         System.out.println("\n ALFA = 1.0" );
                         EscaladaEstocastica escEst = new EscaladaEstocastica();
                         escEst.resolver(tablero);
@@ -60,7 +66,9 @@ public class Main {
 
                         //4
 
-                        System.out.println("\n\n---- PRIMERO MEJOR ----");
+            System.out.println("\n-----------------------");
+            System.out.println("---- PRIMERO MEJOR ----");
+            System.out.println("-----------------------");
                         PrimeroMejor pMejor = new PrimeroMejor();
                         pMejor.resolver(tablero);
 
@@ -68,11 +76,14 @@ public class Main {
 
                         //5
 
-                        System.out.println("\n\n---- ESTRELLA (A*) ----");
+            System.out.println("\n-----------------------");
+            System.out.println("---- ESTRELLA (A*) ----");
+            System.out.println("-----------------------");
                         Estrella estr = new Estrella();
                         estr.resolver(tablero);
 
-                        System.out.println("");
+            System.out.println("\n#################################################");
+
 
 
 

@@ -15,7 +15,7 @@ public class EscaladaMaxPendiente {
 
         Tablero actual = inicial;
         int pasos = 0;
-        int nodosGenerados = 0;
+        int nNodos = 0;
         int maxPasos = 1000;
         boolean solucionado = false;
 
@@ -25,8 +25,10 @@ public class EscaladaMaxPendiente {
 
         System.out.println("H inicial: " + heuristica(actual));
 
-        while (pasos < maxPasos && !actual.reyConHueco()) {
+        while (pasos < maxPasos && !actual.reyConObjetivo()) {
             List<Tablero> sucesores = ControlMovimiento.generarSucesores(actual);
+
+            nNodos += sucesores.size();
 
             if (sucesores.isEmpty()) {
                 System.out.println("No hay movimientos posibles.");
@@ -34,7 +36,7 @@ public class EscaladaMaxPendiente {
             }
 
             Tablero mejorSucesor = null;
-            double heurActual = heuristica(actual);
+            // double heurActual = heuristica(actual);
             double mejorHeuristica = heuristica(actual);
 
             for (Tablero t : sucesores) {
@@ -45,11 +47,9 @@ public class EscaladaMaxPendiente {
                 }
             }
 
-            nodosGenerados++;
-
             if (mejorSucesor == null) {
                 System.out.println("No se encontró mejor sucesor");
-                if (!actual.reyConHueco()) {
+                if (!actual.reyConObjetivo()) {
                     break;
                 }
             }
@@ -57,7 +57,7 @@ public class EscaladaMaxPendiente {
                 actual = mejorSucesor;
 
                 // Agregar posición del hueco solo si no es igual a la última registrada
-                String nuevaPosicion = actual.getPosicionHueco();
+                String nuevaPosicion = actual.getCoordenada("H");
                 if (listaMovimientos.isEmpty() || !nuevaPosicion.equals(listaMovimientos.get(listaMovimientos.size() - 1))) {
                     listaMovimientos.add(nuevaPosicion);
                 }
@@ -65,44 +65,57 @@ public class EscaladaMaxPendiente {
                 listaTableroSolucion.add(actual); // Guardar sucesor como parte de la solución
                 pasos++;
 
-                System.out.println("Pasos: " + pasos + ", heurística: " + mejorHeuristica);
-                actual.mostrarTablero();
+//                System.out.println("Pasos: " + pasos + ", heurística: " + mejorHeuristica);
+//                actual.mostrarTablero();
             }
 
-            if (actual.reyConHueco()) {
+            if (actual.reyConObjetivo()) {
                 solucionado = true;
 
-                String nuevaPosicionFinal = actual.getPosicionHueco();
+                String nuevaPosicionFinal = actual.getCoordenada("H");
                 if (listaMovimientos.isEmpty() || !nuevaPosicionFinal.equals(listaMovimientos.get(listaMovimientos.size() - 1))) {
                     listaMovimientos.add(nuevaPosicionFinal);
                 }
+                nuevaPosicionFinal = actual.getCoordenada("R");
+                listaMovimientos.add(nuevaPosicionFinal);
 
                 listaTableroSolucion.add(actual);
+                nNodos++;
                 pasos++;
                 break;
             }
         }
 
-        System.out.print("\nMovimientos realizados por el hueco: ");
-        mostrarMovimientosHueco();
-
-        System.out.println("\nNodos generados: " + nodosGenerados);
-        System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
+//        System.out.print("\nMovimientos realizados por el hueco: ");
+//        mostrarMovimientosHueco();
+//
+//        System.out.println("\nNodos generados: " + nodosGenerados);
+//        // System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
 
         if (solucionado) {
-            System.out.println("\n####Solución encontrada####");
+            System.out.println("\n#### Solución encontrada ####");
+            // mostrar estados
+            for (int i = 0; i < listaTableroSolucion.size(); i++) {
+                System.out.println("Paso: " + (i+1));
+                System.out.println("Heurística: " + heuristica(listaTableroSolucion.get(i)));
+                listaTableroSolucion.get(i).mostrarTablero();
+            }
+            // mostrar lista movimientos
+            System.out.print("\nSecuencia de movimientos: ");
+            mostrarMovimientos();
+        } else {
+            System.out.print("\n#### No se pudo alcanzar una solución ####");
         }
-        else{
-            System.out.println("\n####No se pudo encontrar solución####");
-        }
+
+        // numero de nodos generados
+        System.out.println("\nNodos generados: " + nNodos);
 
         // tiempo final ejecucion
         long horaFin = System.nanoTime();
-
-        System.out.println("\nTiempo de ejecución: " + (horaFin-horaInicio)/1e6 + " ms");
+        System.out.println("Tiempo de ejecución: " + (horaFin-horaInicio)/1e6 + " ms");
     }
 
-    private void mostrarMovimientosHueco () {
+    private void mostrarMovimientos () {
         for (int i = 0; i < listaMovimientos.size(); i++) {
             System.out.print(listaMovimientos.get(i) + " ");
         }

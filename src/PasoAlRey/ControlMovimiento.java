@@ -53,7 +53,7 @@ public class ControlMovimiento {
 
 
         nuevo.setPieza("R", nuevo.getPosicion("O")[0], nuevo.getPosicion("O")[1]);
-        nuevo.setPieza("O", posRey[0], posRey[1]);
+        nuevo.setPieza("X", posRey[0], posRey[1]);
 
         nuevo.inicializar();
 

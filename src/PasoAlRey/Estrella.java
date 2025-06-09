@@ -19,7 +19,7 @@ import Estructuras.Nodo;
 
 public class Estrella {
     // listas que usaremos para guardar información
-    List<String> listaMovimientosHueco = new ArrayList<>();
+    List<String> listaMovimientos = new ArrayList<>();
     List<Nodo> listaAbiertos = new LinkedList<>();
     List<Nodo> listaCerrados = new LinkedList<>();
     List<Tablero> listaTablerosSolución = new ArrayList<>();
@@ -31,13 +31,13 @@ public class Estrella {
         int pasos = 0;
         int nNodos = 0;
 
-        Nodo nActual = new Nodo(inicial.getPosicionHueco(), funcionEstrella(inicial,0), inicial);
+        Nodo nActual = new Nodo(inicial.getCoordenada("H"), funcionEstrella(inicial,0), inicial);
         nActual.setProfundidad(0);
         int g = 1;
 
         listaAbiertos.add(nActual);
 
-        while (!nActual.getTablero().reyConHueco() && !listaAbiertos.isEmpty()) {
+        while (!nActual.getTablero().reyConObjetivo() && !listaAbiertos.isEmpty()) {
             nActual = listaAbiertos.remove(0); // estamos en el primer nodo de la lista
             listaCerrados.add(nActual); // añadimos el nodo explorado a la lista de cerrados
 
@@ -58,7 +58,7 @@ public class Estrella {
                 if(rAbierto != null){
                     if(fEstrella > rAbierto.getProfundidad()){
                         listaAbiertos.remove(rAbierto);
-                        Nodo n = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                        Nodo n = new Nodo(t.getCoordenada("H"), fEstrella, t);
                         n.setPadre(nActual);
                         n.setProfundidad(profundidad);
                         listaAbiertos.add(n);
@@ -71,7 +71,7 @@ public class Estrella {
                 if(rCerrado != null){
                     if(fEstrella < rCerrado.getProfundidad()){  // actualizamos si es mejor tmb en cerrado (viene en lo apuntes)
                         listaCerrados.remove(rCerrado);
-                        Nodo n = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                        Nodo n = new Nodo(t.getCoordenada("H"), fEstrella, t);
                         n.setPadre(nActual);
                         n.setProfundidad(profundidad);
                         listaCerrados.add(n);
@@ -80,39 +80,9 @@ public class Estrella {
                     }
                     continue;
                 }
-//
-
-                // comprobamos si esta en la lista abiertos
-//                for (int i = 0; i < listaAbiertos.size(); i++) {
-//                    if (tablerosIguales(listaAbiertos.get(i).getTablero(), t)) {
-//                        // actualizar el nodo
-//                        if (funcionEstrella(t) < listaAbiertos.get(i).getHeuristica()) {
-//                            listaAbiertos.remove(i);
-//                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
-//                            nuevo.setPadre(nActual);
-//                            listaAbiertos.add(nuevo);
-//                        }
-//                        estaAbiertos = true;
-//                    }
-//                }
-
-//                // comprobamos si esta en la lista cerrados
-//                for (int j = 0; j < listaCerrados.size(); j++) {
-//                    // System.out.println("Estamos en: " + listaCerrados.get(j).getTablero().getPosicionHueco() + ", " + listaCerrados.get(j).getHeuristica());
-//                    if (tablerosIguales(listaCerrados.get(j).getTablero(), t)) {
-//                        // actualizar el nodo
-//                        if (funcionEstrella(t) < listaCerrados.get(j).getHeuristica()) {
-//                            listaCerrados.remove(j);
-//                            Nodo nuevo = new Nodo(t.getPosicionHueco(), funcionEstrella(t), t);
-//                            nuevo.setPadre(nActual);
-//                            listaAbiertos.add(nuevo);
-//                        }
-//                        estaCerrados = true;
-//                    }
-//                }
 
                 // si no esta en ninguna lista, añadimos el hijo
-                Nodo nHijo = new Nodo(t.getPosicionHueco(), fEstrella, t);
+                Nodo nHijo = new Nodo(t.getCoordenada("H"), fEstrella, t);
                 nHijo.setPadre(nActual);
                 nHijo.setProfundidad(profundidad);
                 listaAbiertos.add(nHijo);
@@ -125,10 +95,10 @@ public class Estrella {
         boolean solucionado = false;
 
         // comprobamos estado del tablero tras el bucle
-        if (nActual.getTablero().reyConHueco()) {
+        if (nActual.getTablero().reyConObjetivo()) {
             solucionado = true;
             Tablero tFinal = ControlMovimiento.cambiarReyYObjetivo(nActual.getTablero());
-            //listaMovimientosHueco.add(tFinal.getPosicionHueco());
+            listaMovimientos.add(nActual.getTablero().getCoordenada("R"));
             listaTablerosSolución.add(tFinal);
             pasos++;
         }
@@ -138,38 +108,40 @@ public class Estrella {
 
         // movimientos realizados por el hueco para esta solución
         while (nodoLista.getPadre() != null) { // mientras no lleguemos al primer nodo
-            listaMovimientosHueco.add(nodoLista.getDato());
+            listaMovimientos.add(nodoLista.getDato());
             listaTablerosSolución.add(nodoLista.getTablero());
             nodoLista = nodoLista.getPadre();
 
             pasos++;
         }
         // le damos la vuelta a las listas para mostrarlas en orden
-        Collections.reverse(listaMovimientosHueco);
+        Collections.reverse(listaMovimientos);
         Collections.reverse(listaTablerosSolución);
 
-        // mostrar la información
-        System.out.println("Estados escogidos para intentar llegar al objetivo:\n");
 
         System.out.println("Tablero inicial: \n");
         inicial.mostrarTablero();
 
-        for (int i = 0; i < listaTablerosSolución.size(); i++) {
-            System.out.println("Paso " + (i+1) + ": ");
-            System.out.println("Función f'(n): " + funcionEstrella(listaTablerosSolución.get(i),i));
-            listaTablerosSolución.get(i).mostrarTablero();
-        }
-
-        System.out.print("\nMovimientos realizados por el hueco: ");
-        mostrarMovimientosHueco();
-        System.out.println("\nNodos generados: " + nNodos);
-        System.out.println("Pasos establecidos para intentar llegar al objetivo: " + pasos);
-
         if (solucionado) {
-            System.out.println("\n####Solución encontrada####\n");
+            System.out.println("\n#### Solución encontrada ####\n");
+            // mostrar la información
+            System.out.println("Estados escogidos para llegar al objetivo:\n");
+
+
+
+            for (int i = 0; i < listaTablerosSolución.size(); i++) {
+                System.out.println("Paso " + (i+1) + ": ");
+                System.out.println("Función f'(n): " + funcionEstrella(listaTablerosSolución.get(i),i));
+                listaTablerosSolución.get(i).mostrarTablero();
+            }
+
+            System.out.print("\nSecuencia de movimientos: ");
+            mostrarMovimientosHueco();
         } else {
-            System.out.println("\n####No se pudo encontrar solución####\n");
+            System.out.println("\n#### No se pudo encontrar solución ####");
         }
+
+        System.out.println("\nNodos generados: " + nNodos);
 
         // tiempo final ejecución
         long horaFin = System.nanoTime();
@@ -216,9 +188,9 @@ public class Estrella {
 
     // muestra los movimientos realizados por el hueco
     private void mostrarMovimientosHueco () {
-        for (int i = 0; i < listaMovimientosHueco.size(); i++) {
-            System.out.print(listaMovimientosHueco.get(i));
-            if (i != listaMovimientosHueco.size()-1) {
+        for (int i = 0; i < listaMovimientos.size(); i++) {
+            System.out.print(listaMovimientos.get(i));
+            if (i != listaMovimientos.size()-1) {
                 System.out.print(", ");
             }
         }
@@ -239,4 +211,3 @@ public class Estrella {
         });
     }
 }
-
